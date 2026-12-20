@@ -51,6 +51,16 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 </div>
 <div class="footer">PHANTOM HQ · BUILD 0.1 · OPERATOR INTERFACE</div>
 </div>
+<div id="operatorGate" style="position:fixed;inset:0;z-index:20;background:#070c16f2;display:grid;place-items:center;padding:20px">
+ <form id="operatorLogin" style="width:min(420px,100%);background:#101a2b;border:1px solid #2b405c;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0008">
+  <div style="color:#62d9f5;font-size:11px;letter-spacing:.2em;font-weight:700">PHANTOM // SECURE ACCESS</div>
+  <h2 style="margin:8px 0 4px">Operator sign-in</h2>
+  <p style="color:#91a3bc;font-size:13px;margin:0 0 16px">Enter your private operator key to connect this Headquarters to the relay.</p>
+  <input id="operatorKey" type="password" autocomplete="current-password" placeholder="Operator key" required style="width:100%;background:#091321;border:1px solid #263751;border-radius:10px;padding:12px;color:#eaf1fb;margin-bottom:12px">
+  <button class="btn" type="submit" style="width:100%">Connect Headquarters</button>
+  <p id="loginError" style="color:#ff9aaa;font-size:12px;min-height:18px"></p>
+ </form>
+</div>\n
 <script>
 const RELAY_URL = "wss://phantom-relay.pagey101212.workers.dev/ws";
 const form = document.getElementById("replyForm");
@@ -147,14 +157,5 @@ if (savedKey) {
 }
 </script>
 
-<div id="operatorGate" style="position:fixed;inset:0;z-index:20;background:#070c16f2;display:grid;place-items:center;padding:20px">
- <form id="operatorLogin" style="width:min(420px,100%);background:#101a2b;border:1px solid #2b405c;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0008">
-  <div style="color:#62d9f5;font-size:11px;letter-spacing:.2em;font-weight:700">PHANTOM // SECURE ACCESS</div>
-  <h2 style="margin:8px 0 4px">Operator sign-in</h2>
-  <p style="color:#91a3bc;font-size:13px;margin:0 0 16px">Enter your private operator key to connect this Headquarters to the relay.</p>
-  <input id="operatorKey" type="password" autocomplete="current-password" placeholder="Operator key" required style="width:100%;background:#091321;border:1px solid #263751;border-radius:10px;padding:12px;color:#eaf1fb;margin-bottom:12px">
-  <button class="btn" type="submit" style="width:100%">Connect Headquarters</button>
-  <p id="loginError" style="color:#ff9aaa;font-size:12px;min-height:18px"></p>
- </form>
-</div>\n</body>
+</body>
 </html>
