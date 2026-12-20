@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Phantom — Tester</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#293752;--text:#edf2ff;--muted:#94a3bd;--cyan:#65e5ed;--blue:#4266ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a3150 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(760px,100%);height:min(850px,calc(100vh - 36px));min-height:520px;border:1px solid var(--line);border-radius:22px;background:rgba(13,21,36,.96);box-shadow:0 24px 80px #0008;display:flex;flex-direction:column;overflow:hidden}
+header{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#193f58,#273c78);display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:20px}.brand strong{display:block;letter-spacing:.16em;font-size:14px}.brand small{color:var(--muted)}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.on{background:#55d6a4;box-shadow:0 0 12px #55d6a477}
+.notice{margin:16px 18px 0;padding:11px 13px;border:1px solid #38506b;background:#122338;border-radius:12px;color:#c4d7ee;font-size:12px}
+.messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:13px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:300px}.empty .orb{font-size:34px;color:var(--cyan);margin-bottom:8px}
+.msg{max-width:min(78%,520px);padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#20345d;border-color:#36528c;border-bottom-right-radius:5px}.msg.theirs{align-self:flex-start;border-bottom-left-radius:5px}.msg .meta{font-size:10px;color:#a9b8d0;margin-bottom:4px}.msg p{margin:0;white-space:pre-wrap}
+.composer{border-top:1px solid var(--line);padding:15px;display:flex;gap:10px;background:#0d1524}.composer input{min-width:0;flex:1;border:1px solid var(--line);background:#111d30;color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;outline:none}.composer input:focus{border-color:var(--cyan)}button{border:0;border-radius:12px;padding:0 20px;background:linear-gradient(135deg,#277d91,#4266ed);color:white;font-weight:700;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+footer{padding:0 18px 12px;color:#71819d;font-size:11px;text-align:center}
+@media(max-width:520px){body{padding:0}.app{height:100dvh;min-height:0;border-radius:0;border:0}.msg{max-width:88%}header{padding:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="brand"><div class="mark">P</div><div><strong>PHANTOM</strong><small>Private chat channel</small></div></div>
+ <div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
+</header>
+<div class="notice">This chat is operated live by a human. Replies are written by a person, not generated autonomously by an AI.</div>
+<section class="messages" id="messages" aria-live="polite">
+ <div class="empty" id="empty"><div class="orb">◈</div><strong>Channel ready</strong><div>Send a message to start the conversation.</div></div>
+</section>
+<form class="composer" id="form">
+ <input id="entry" maxlength="2000" autocomplete="off" placeholder="Write a message…" aria-label="Write a message" disabled>
+ <button id="send" type="submit" disabled>Send</button>
+</form>
+<footer>Messages are shared with the Phantom operator through a secure connection.</footer>
+</main>
+<script>
+(() => {
+ const RELAY = "wss://phantom-relay.pagey101212.workers.dev/ws";
+ const messages = document.getElementById("messages");
+ const empty = document.getElementById("empty");
+ const status = document.getElementById("status");
+ const dot = document.getElementById("dot");
+ const entry = document.getElementById("entry");
+ const send = document.getElementById("send");
+ const form = document.getElementById("form");
+ let socket;
+ let reconnectTimer;
+ let manuallyClosed = false;
+
+ function setStatus(label, online) {
+   status.textContent = label;
+   dot.classList.toggle("on", !!online);
+ }
+ function addMessage(item) {
+   if (empty) empty.remove();
+   const mine = item.role === "recipient";
+   const bubble = document.createElement("article");
+   bubble.className = "msg " + (mine ? "mine" : "theirs");
+   const meta = document.createElement("div");
+   meta.className = "meta";
+   const date = new Date(item.timestamp || Date.now());
+   meta.textContent = (mine ? "YOU" : "PHANTOM OPERATOR") + " · " + date.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+   const body = document.createElement("p");
+   body.textContent = item.text || "";
+   bubble.append(meta, body);
+   messages.appendChild(bubble);
+   messages.scrollTop = messages.scrollHeight;
+ }
+ function connect() {
+   clearTimeout(reconnectTimer);
+   setStatus("Connecting…", false);
+   try { socket = new WebSocket(RELAY, "phantom.recipient.v1"); }
+   catch { setStatus("Connection unavailable", false); reconnectTimer = setTimeout(connect, 3000); return; }
+   socket.addEventListener("open", () => {
+     setStatus("Connected", true);
+     entry.disabled = false; send.disabled = false; entry.focus();
+   });
+   socket.addEventListener("message", event => {
+     let data;
+     try { data = JSON.parse(event.data); } catch { return; }
+     if (data.type === "history" && Array.isArray(data.messages)) {
+       messages.querySelectorAll(".msg").forEach(node => node.remove());
+       data.messages.forEach(addMessage);
+     } else if (data.type === "message" && data.message) {
+       addMessage(data.message);
+     } else if (data.type === "presence") {
+       if (!data.operator) setStatus("Connected · operator offline", true);
+       else setStatus("Connected · operator online", true);
+     } else if (data.type === "error") {
+       setStatus(data.message || "Message error", false);
+     }
+   });
+   socket.addEventListener("close", () => {
+     entry.disabled = true; send.disabled = true;
+     if (!manuallyClosed) { setStatus("Reconnecting…", false); reconnectTimer = setTimeout(connect, 2500); }
+   });
+   socket.addEventListener("error", () => setStatus("Connection issue", false));
+ }
+ form.addEventListener("submit", event => {
+   event.preventDefault();
+   const text = entry.value.trim();
+   if (!text || !socket || socket.readyState !== WebSocket.OPEN) return;
+   socket.send(JSON.stringify({type:"message", text}));
+   entry.value = "";
+   entry.focus();
+ });
+ window.addEventListener("beforeunload", () => { manuallyClosed = true; if (socket) socket.close(); });
+ connect();
+})();
+</script>
+</body>
+</html>
