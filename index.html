@@ -11,7 +11,8 @@
 button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:4px 0 20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #39728b;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:23px;background:#10263a}.brand strong{letter-spacing:.16em;font-size:14px}.brand small{display:block;color:var(--muted);letter-spacing:.12em;font-size:10px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor}.heading{display:flex;justify-content:space-between;align-items:end;margin:28px 0 18px;gap:15px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:700}.heading h1{font-size:clamp(25px,4vw,38px);letter-spacing:.04em;margin:4px 0}.heading p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.8fr);gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card{background:linear-gradient(145deg,#122036,#0e1726);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 35px #0002}.statlabel{color:var(--muted);font-size:10px;letter-spacing:.14em}.statnum{font-size:29px;font-weight:650;margin-top:5px}.statnote{font-size:11px;color:var(--muted)}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sectionhead h2{font-size:12px;letter-spacing:.15em;margin:0}.subtle{color:var(--muted);font-size:11px}.chat{min-height:450px;display:flex;flex-direction:column}.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted);padding:45px 15px}.emptyicon{font-size:32px;color:#52758f;margin-bottom:10px}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}.messages{display:flex;flex-direction:column;gap:12px;flex:1;max-height:420px;overflow:auto;padding:4px 2px 16px}.msg{max-width:82%;padding:11px 13px;border-radius:13px;background:#17263b;border:1px solid #2a3d59;white-space:pre-wrap;overflow-wrap:anywhere}.msg.operator{align-self:flex-end;background:#12364a;border-color:#23617a}.msg small{display:block;color:#9bb2c9;font-size:10px;margin-bottom:4px}.composer{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:9px}.composer textarea{resize:vertical;min-height:46px;max-height:130px;flex:1;background:#091321;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}.composer textarea:focus,input:focus{border-color:#3987a4}.btn{border:1px solid #33748e;background:#16435a;color:#eafaff;border-radius:10px;padding:10px 15px;font-weight:650}.btn:hover{background:#1b5670}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#172337;border-color:var(--line);color:var(--text)}.btn.danger{background:#391c2a;border-color:#713447;color:#ffc4cd}.side{display:flex;flex-direction:column;gap:16px}.statusrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #203047;font-size:12px}.statusrow:last-child{border:0}.statusrow span:first-child{color:var(--muted)}.notice{border:1px solid #594a2c;background:#282315;color:#f2d7a4;border-radius:12px;padding:12px;font-size:11px;line-height:1.5}.history{color:var(--muted);font-size:12px;min-height:70px}.history div{padding:8px 0;border-bottom:1px solid #203047}.footer{color:#647992;font-size:10px;letter-spacing:.12em;text-align:center;padding:24px 0 8px}.hidden{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.chat{min-height:380px}.side{display:grid;grid-template-columns:1fr 1fr}.side .notice{grid-column:1/-1}}
 @media(max-width:560px){.shell{padding:14px}.stats{gap:7px}.card{padding:13px}.statnum{font-size:24px}.side{display:flex}.topright .label{display:none}.heading{align-items:start;flex-direction:column}.composer{flex-direction:column}.composer .btn{width:100%}}
-.time-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;justify-content:center;padding:7px 0}.time-divider:before,.time-divider:after{content:"";height:1px;background:var(--line);flex:1}\n</style>
+.time-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;justify-content:center;padding:7px 0}.time-divider:before,.time-divider:after{content:"";height:1px;background:var(--line);flex:1}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -83,7 +84,8 @@ function scheduleReconnect() {
 }
 function render() {
   messages.innerHTML = "";
-  let prev=0;for (const item of allMessages) {\n    const ts=Number(item.timestamp)||Date.now();if(!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()||ts-prev>=1800000){const d=document.createElement("div");d.className="time-divider";d.textContent=!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()?day(ts):"Earlier · "+fmt(ts);messages.append(d)}prev=ts;
+  let prev=0;for (const item of allMessages) {
+    const ts=Number(item.timestamp)||Date.now();if(!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()||ts-prev>=1800000){const d=document.createElement("div");d.className="time-divider";d.textContent=!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()?day(ts):"Earlier · "+fmt(ts);messages.append(d)}prev=ts;
     const el = document.createElement("div");
     el.className = "msg" + (item.role === "operator" ? " operator" : "");
     const meta = document.createElement("small");
@@ -110,7 +112,7 @@ function connect() {
     if (socket !== current) return;
     reconnectDelay = 1000;
     send.disabled = false;
-    setStatus("RELAY ONLINE", true);
+    setStatus("RELAY ONLINE", true);deliverPending();
   });
   current.addEventListener("message", event => {
     if (socket !== current) return;
@@ -118,11 +120,12 @@ function connect() {
     try { data = JSON.parse(event.data); } catch { return; }
     if (data.type === "history" && Array.isArray(data.messages)) {
       allMessages = data.messages;
-      render();
+      render();deliverPending();
     } else if (data.type === "message" && data.message) {
       allMessages.push(data.message);
       render();
-    } else if (data.type === "ack") {pending=pending.filter(x=>x.clientMessageId!==data.clientMessageId);saveQueue();\n    } else if (data.type === "clear") {
+    } else if (data.type === "ack") {pending=pending.filter(x=>x.clientMessageId!==data.clientMessageId);saveQueue();
+    } else if (data.type === "clear") {
       allMessages = [];
       render();
     } else if (data.type === "presence") {
@@ -134,7 +137,7 @@ function connect() {
   current.addEventListener("close", () => {
     if (socket !== current) return;
     socket = null;
-    send.disabled = true;
+    send.disabled = !input.value.trim();
     setStatus("RELAY OFFLINE");
     scheduleReconnect();
   });
@@ -146,15 +149,19 @@ function connect() {
 form.addEventListener("submit", event => {
   event.preventDefault();
   const text = input.value.trim();
-  if (!text || !socket || socket.readyState !== WebSocket.OPEN) return;
-  socket.send(JSON.stringify({type:"message",text}));
+  if (!text) return;
+  queueMessage(text);
   input.value = "";
 });
-input.addEventListener("input",()=>{send.disabled=!input.value.trim()});\ndocument.getElementById("clearBtn").addEventListener("click", () => {
+input.addEventListener("input",()=>{send.disabled=!input.value.trim()});
+document.getElementById("clearBtn").addEventListener("click", () => {
   if (!confirm("Clear the messages shown in this view? This does not erase relay history.")) return;
   allMessages = [];
   render();
 });
+window.addEventListener("online",()=>{if(!socket||socket.readyState!==WebSocket.OPEN)connect()});
+window.addEventListener("pageshow",()=>{if(!socket||socket.readyState===WebSocket.CLOSED)connect()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!socket||socket.readyState!==WebSocket.OPEN))connect()});
 connect();
 </script>
 
