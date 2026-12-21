@@ -51,16 +51,6 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 </div>
 <div class="footer">PHANTOM HQ · BUILD 0.1 · OPERATOR INTERFACE</div>
 </div>
-<div id="operatorGate" style="position:fixed;inset:0;z-index:20;background:#070c16f2;display:grid;place-items:center;padding:20px">
- <form id="operatorLogin" style="width:min(420px,100%);background:#101a2b;border:1px solid #2b405c;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0008">
-  <div style="color:#62d9f5;font-size:11px;letter-spacing:.2em;font-weight:700">PHANTOM // SECURE ACCESS</div>
-  <h2 style="margin:8px 0 4px">Operator sign-in</h2>
-  <p style="color:#91a3bc;font-size:13px;margin:0 0 16px">Enter your private operator key to connect this Headquarters to the relay.</p>
-  <input id="operatorKey" type="password" autocomplete="current-password" placeholder="Operator key" required style="width:100%;background:#091321;border:1px solid #263751;border-radius:10px;padding:12px;color:#eaf1fb;margin-bottom:12px">
-  <button class="btn" type="submit" style="width:100%">Connect Headquarters</button>
-  <p id="loginError" style="color:#ff9aaa;font-size:12px;min-height:18px"></p>
- </form>
-</div>\n
 <script>
 const RELAY_URL = "wss://phantom-relay.pagey101212.workers.dev/ws";
 const form = document.getElementById("replyForm");
@@ -70,9 +60,6 @@ const messages = document.getElementById("messages");
 const empty = document.getElementById("emptyState");
 const count = document.getElementById("messageStat");
 const history = document.getElementById("history");
-const gate = document.getElementById("operatorGate");
-const login = document.getElementById("operatorLogin");
-const loginError = document.getElementById("loginError");
 const chatState = document.getElementById("chatState");
 const statusPill = document.querySelector(".topright .pill");
 let socket = null;
@@ -100,14 +87,11 @@ function render() {
   history.textContent = allMessages.length ? allMessages.length + " message(s) in this conversation." : "No activity recorded.";
   messages.scrollTop = messages.scrollHeight;
 }
-function connect(token) {
-  socket = new WebSocket(RELAY_URL, "phantom.operator." + token);
+function connect() {
+  socket = new WebSocket(RELAY_URL, "phantom.operator.v1");
   socket.addEventListener("open", () => {
-    sessionStorage.setItem("phantomOperatorKey", token);
-    gate.style.display = "none";
     send.disabled = false;
     setStatus("RELAY ONLINE", true);
-    loginError.textContent = "";
   });
   socket.addEventListener("message", event => {
     let data;
@@ -125,19 +109,11 @@ function connect(token) {
   socket.addEventListener("close", () => {
     send.disabled = true;
     setStatus("RELAY OFFLINE");
-    gate.style.display = "grid";
   });
   socket.addEventListener("error", () => {
-    loginError.textContent = "Could not connect. Check the operator key and try again.";
+    if (chatState) chatState.textContent = "CONNECTION ERROR";
   });
 }
-login.addEventListener("submit", event => {
-  event.preventDefault();
-  const token = document.getElementById("operatorKey").value.trim();
-  if (!token) return;
-  loginError.textContent = "Connecting…";
-  connect(token);
-});
 form.addEventListener("submit", event => {
   event.preventDefault();
   const text = input.value.trim();
@@ -150,11 +126,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   allMessages = [];
   render();
 });
-const savedKey = sessionStorage.getItem("phantomOperatorKey");
-if (savedKey) {
-  document.getElementById("operatorKey").value = savedKey;
-  connect(savedKey);
-}
+connect();
 </script>
 
 </body>
