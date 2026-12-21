@@ -101,7 +101,8 @@ function render() {
   count.textContent = String(allMessages.length);
   messages.scrollTop = messages.scrollHeight;
 }
-function sendReceipt(id){if(!id||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:"receipt",id,status:"delivered"}));socket.send(JSON.stringify({type:"receipt",id,status:"read"}))}\nfunction connect() {
+function sendReceipt(id){if(!id||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:"receipt",id,status:"delivered"}));socket.send(JSON.stringify({type:"receipt",id,status:"read"}))}
+function connect() {
   if (socket && (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN)) return;
   setStatus("CONNECTING…");
   let current;
