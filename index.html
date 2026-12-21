@@ -93,7 +93,7 @@ function render() {
     meta.textContent = (item.role === "operator" ? "YOU" : "RECIPIENT") + " · " + fmt(item.timestamp);
     const body = document.createElement("div");
     body.textContent = item.text;
-    el.append(meta, body);if(item.role==="operator"){const receipt=document.createElement("small");receipt.dataset.receiptFor=item.id;receipt.textContent=item.readAt?"READ":item.deliveredAt?"DELIVERED":"SENT";el.append(receipt)}
+    el.append(meta, body);if(item.role==="operator"){const receipt=document.createElement("small");receipt.dataset.receiptFor=item.id;receipt.textContent=item.deliveredAt?"DELIVERED":"SENT";el.append(receipt)}
     messages.append(el);
   }
   messages.classList.toggle("hidden", allMessages.length === 0);
@@ -101,7 +101,7 @@ function render() {
   count.textContent = String(allMessages.length);
   messages.scrollTop = messages.scrollHeight;
 }
-function sendReceipt(id){if(!id||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:"receipt",id,status:"delivered"}));socket.send(JSON.stringify({type:"receipt",id,status:"read"}))}
+function sendReceipt(id){if(!id||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:"receipt",id,status:"delivered"}))}
 function connect() {
   if (socket && (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN)) return;
   setStatus("CONNECTING…");
@@ -126,7 +126,7 @@ function connect() {
       allMessages.push(data.message);
       render();if(data.message.role==="recipient")sendReceipt(data.message.id);
     } else if (data.type === "ack") {pending=pending.filter(x=>x.clientMessageId!==data.clientMessageId);saveQueue();
-    } else if(data.type==="receipt"){const item=allMessages.find(x=>x.id===data.id);if(item){if(data.status==="delivered")item.deliveredAt=Date.now();if(data.status==="read")item.readAt=Date.now();render()}} else if (data.type === "clear") {
+    } else if(data.type==="receipt"){const item=allMessages.find(x=>x.id===data.id);if(item){if(data.status==="delivered")item.deliveredAt=Date.now();render()}} else if (data.type === "clear") {
       allMessages = [];
       render();
     } else if (data.type === "presence") {
