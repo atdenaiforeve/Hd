@@ -12,6 +12,10 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 @media(max-width:850px){.grid{grid-template-columns:1fr}.chat{min-height:380px}.side{display:grid;grid-template-columns:1fr 1fr}.side .notice{grid-column:1/-1}}
 @media(max-width:560px){.shell{padding:14px}.stats{gap:7px}.card{padding:13px}.statnum{font-size:24px}.side{display:flex}.topright .label{display:none}.heading{align-items:start;flex-direction:column}.composer{flex-direction:column}.composer .btn{width:100%}}
 .time-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;justify-content:center;padding:7px 0}.time-divider:before,.time-divider:after{content:"";height:1px;background:var(--line);flex:1}
+
+.memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.memory-card{min-width:0}.memory-list{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto}.memory-item{background:#0a1524;border:1px solid #263751;border-radius:10px;padding:10px 11px;display:flex;gap:10px;align-items:flex-start}.memory-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;font-size:13px}.memory-item button{border:0;background:transparent;color:#91a3bc;padding:0 3px;font-size:17px}.memory-form{display:flex;gap:8px;margin-top:12px}.memory-form input,.memory-card textarea{width:100%;min-width:0;background:#091321;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);outline:none}.memory-card textarea{resize:vertical;min-height:92px;margin-top:8px}.memory-form .btn{white-space:nowrap;padding:9px 12px}.memory-empty{color:var(--muted);font-size:12px;padding:8px 0}.save-note{color:var(--muted);font-size:10px;margin-top:6px}.context-label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:10px}
+@media(max-width:700px){.memory-grid{grid-template-columns:1fr}.memory-form{flex-direction:column}.memory-form .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -49,6 +53,25 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
   <section class="card"><div class="sectionhead"><h2>RECENT ACTIVITY</h2></div><div class="history" id="history">No activity recorded.</div></section>
  </aside>
 </div>
+
+<div class="memory-grid">
+ <section class="card memory-card">
+  <div class="sectionhead"><h2>EVE // THINGS LEARNED</h2><span class="subtle">YOUR NOTES</span></div>
+  <p class="subtle">Save useful things Eve has told you so you can review and remember them later. Notes are added by you, not automatically inferred.</p>
+  <div class="memory-list" id="eveMemoryList"><div class="memory-empty">No notes saved yet.</div></div>
+  <form class="memory-form" id="eveMemoryForm"><input id="eveMemoryInput" maxlength="500" placeholder="Something learned about Eve…" aria-label="A thing learned about Eve"><button class="btn" type="submit">Save note +</button></form>
+  <div class="save-note">Saved on this device in this browser.</div>
+ </section>
+ <section class="card memory-card">
+  <div class="sectionhead"><h2>LAST CHAT // CONTEXT</h2><span class="subtle">OPERATOR NOTES</span></div>
+  <label class="context-label" for="lastChatContext">WHAT HAPPENED IN THE LAST CHAT?</label>
+  <textarea id="lastChatContext" maxlength="4000" placeholder="Write a short recap so you can pick up where the conversation left off…"></textarea>
+  <label class="context-label" for="lastChatNext">WHAT'S THE NEXT THING TO REMEMBER?</label>
+  <textarea id="lastChatNext" maxlength="1500" placeholder="A question to answer, something to follow up, or where to continue…"></textarea>
+  <div class="save-note" id="contextSaveState">Autosaves on this device as you type.</div>
+ </section>
+</div>
+
 <div class="footer">PHANTOM HQ · BUILD 0.1 · OPERATOR INTERFACE</div>
 </div>
 <script>
@@ -162,6 +185,26 @@ document.getElementById("clearBtn").addEventListener("click", () => {
 window.addEventListener("online",()=>{if(!socket||socket.readyState!==WebSocket.OPEN)connect()});
 window.addEventListener("pageshow",()=>{if(!socket||socket.readyState===WebSocket.CLOSED)connect()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!socket||socket.readyState!==WebSocket.OPEN))connect()});
+
+const EVE_MEMORY_KEY="phantom.eve.memory.v1";
+const CHAT_CONTEXT_KEY="phantom.last.chat.context.v1";
+function readLocal(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
+let eveMemory=readLocal(EVE_MEMORY_KEY,[]);
+function saveEveMemory(){try{localStorage.setItem(EVE_MEMORY_KEY,JSON.stringify(eveMemory))}catch{}}
+function renderEveMemory(){
+ const list=document.getElementById("eveMemoryList");if(!list)return;list.innerHTML="";
+ if(!eveMemory.length){const empty=document.createElement("div");empty.className="memory-empty";empty.textContent="No notes saved yet.";list.append(empty);return}
+ eveMemory.forEach((note,index)=>{const row=document.createElement("div");row.className="memory-item";const p=document.createElement("p");p.textContent=note.text;const del=document.createElement("button");del.type="button";del.textContent="×";del.setAttribute("aria-label","Delete note");del.addEventListener("click",()=>{eveMemory.splice(index,1);saveEveMemory();renderEveMemory()});row.append(p,del);list.append(row)});
+}
+document.getElementById("eveMemoryForm")?.addEventListener("submit",event=>{event.preventDefault();const field=document.getElementById("eveMemoryInput");const value=field.value.trim();if(!value)return;eveMemory.unshift({text:value,createdAt:Date.now()});saveEveMemory();field.value="";renderEveMemory()});
+renderEveMemory();
+const contextFields=[document.getElementById("lastChatContext"),document.getElementById("lastChatNext")];
+const savedContext=readLocal(CHAT_CONTEXT_KEY,{summary:"",next:""});
+if(contextFields[0])contextFields[0].value=savedContext.summary||"";
+if(contextFields[1])contextFields[1].value=savedContext.next||"";
+let contextSaveTimer=null;
+contextFields.forEach(field=>field?.addEventListener("input",()=>{clearTimeout(contextSaveTimer);const state=document.getElementById("contextSaveState");if(state)state.textContent="Saving…";contextSaveTimer=setTimeout(()=>{try{localStorage.setItem(CHAT_CONTEXT_KEY,JSON.stringify({summary:contextFields[0].value,next:contextFields[1].value,updatedAt:Date.now()}));if(state)state.textContent="Saved on this device · "+fmt(Date.now())}catch{if(state)state.textContent="Could not save — browser storage may be full."}},250)}));
+
 connect();
 </script>
 
