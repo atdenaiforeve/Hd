@@ -88,7 +88,7 @@ function render() {
   let prev=0;for (const item of allMessages) {
     const ts=Number(item.timestamp)||Date.now();if(!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()||ts-prev>=1800000){const d=document.createElement("div");d.className="time-divider";d.textContent=!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()?day(ts):"Earlier · "+fmt(ts);messages.append(d)}prev=ts;
     const el = document.createElement("div");
-    el.className = "msg" + (item.role === "operator" ? " operator" : "");el.dataset.date=new Date(Number(item.timestamp)).toLocaleDateString("en-CA");
+    el.className = "msg" + (item.role === "operator" ? " operator" : "");const messageDate=new Date(Number(item.timestamp));el.dataset.date=[messageDate.getFullYear(),String(messageDate.getMonth()+1).padStart(2,"0"),String(messageDate.getDate()).padStart(2,"0")].join("-");
     const meta = document.createElement("small");
     meta.textContent = (item.role === "operator" ? "YOU" : "RECIPIENT") + " · " + fmt(item.timestamp);
     const body = document.createElement("div");
