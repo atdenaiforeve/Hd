@@ -8,8 +8,8 @@
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#142238;--line:#263751;--text:#eaf1fb;--muted:#91a3bc;--cyan:#62d9f5;--green:#61dfad;--amber:#ffc76b;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#132b43 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:4px 0 20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #39728b;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:23px;background:#10263a}.brand strong{letter-spacing:.16em;font-size:14px}.brand small{display:block;color:var(--muted);letter-spacing:.12em;font-size:10px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor}.heading{display:flex;justify-content:space-between;align-items:end;margin:28px 0 18px;gap:15px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:700}.heading h1{font-size:clamp(25px,4vw,38px);letter-spacing:.04em;margin:4px 0}.heading p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.8fr);gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card{background:linear-gradient(145deg,#122036,#0e1726);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 35px #0002}.statlabel{color:var(--muted);font-size:10px;letter-spacing:.14em}.statnum{font-size:29px;font-weight:650;margin-top:5px}.statnote{font-size:11px;color:var(--muted)}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sectionhead h2{font-size:12px;letter-spacing:.15em;margin:0}.subtle{color:var(--muted);font-size:11px}.chat{min-height:450px;display:flex;flex-direction:column}.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted);padding:45px 15px}.emptyicon{font-size:32px;color:#52758f;margin-bottom:10px}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}.messages{display:flex;flex-direction:column;gap:12px;flex:1;max-height:420px;overflow:auto;padding:4px 2px 16px}.msg{max-width:82%;padding:11px 13px;border-radius:13px;background:#17263b;border:1px solid #2a3d59;white-space:pre-wrap;overflow-wrap:anywhere}.msg.operator{align-self:flex-end;background:#12364a;border-color:#23617a}.msg small{display:block;color:#9bb2c9;font-size:10px;margin-bottom:4px}.composer{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:9px}.composer textarea{resize:vertical;min-height:46px;max-height:130px;flex:1;background:#091321;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}.composer textarea:focus,input:focus{border-color:#3987a4}.btn{border:1px solid #33748e;background:#16435a;color:#eafaff;border-radius:10px;padding:10px 15px;font-weight:650}.btn:hover{background:#1b5670}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#172337;border-color:var(--line);color:var(--text)}.btn.danger{background:#391c2a;border-color:#713447;color:#ffc4cd}.side{display:flex;flex-direction:column;gap:16px}.statusrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #203047;font-size:12px}.statusrow:last-child{border:0}.statusrow span:first-child{color:var(--muted)}.notice{border:1px solid #594a2c;background:#282315;color:#f2d7a4;border-radius:12px;padding:12px;font-size:11px;line-height:1.5}.history{color:var(--muted);font-size:12px;min-height:70px}.history div{padding:8px 0;border-bottom:1px solid #203047}.footer{color:#647992;font-size:10px;letter-spacing:.12em;text-align:center;padding:24px 0 8px}.hidden{display:none!important}
-@media(max-width:850px){.grid{grid-template-columns:1fr}.chat{min-height:380px}.side{display:grid;grid-template-columns:1fr 1fr}.side .notice{grid-column:1/-1}}
+button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:4px 0 20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #39728b;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:23px;background:#10263a}.brand strong{letter-spacing:.16em;font-size:14px}.brand small{display:block;color:var(--muted);letter-spacing:.12em;font-size:10px}.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor}.heading{display:flex;justify-content:space-between;align-items:end;margin:28px 0 18px;gap:15px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:700}.heading h1{font-size:clamp(25px,4vw,38px);letter-spacing:.04em;margin:4px 0}.heading p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card{background:linear-gradient(145deg,#122036,#0e1726);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 35px #0002}.statlabel{color:var(--muted);font-size:10px;letter-spacing:.14em}.statnum{font-size:29px;font-weight:650;margin-top:5px}.statnote{font-size:11px;color:var(--muted)}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sectionhead h2{font-size:12px;letter-spacing:.15em;margin:0}.subtle{color:var(--muted);font-size:11px}.chat{min-height:450px;display:flex;flex-direction:column}.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted);padding:45px 15px}.emptyicon{font-size:32px;color:#52758f;margin-bottom:10px}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}.messages{display:flex;flex-direction:column;gap:12px;flex:1;max-height:420px;overflow:auto;padding:4px 2px 16px}.msg{max-width:82%;padding:11px 13px;border-radius:13px;background:#17263b;border:1px solid #2a3d59;white-space:pre-wrap;overflow-wrap:anywhere}.msg.operator{align-self:flex-end;background:#12364a;border-color:#23617a}.msg small{display:block;color:#9bb2c9;font-size:10px;margin-bottom:4px}.composer{border-top:1px solid var(--line);padding-top:14px;display:flex;gap:9px}.composer textarea{resize:vertical;min-height:46px;max-height:130px;flex:1;background:#091321;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}.composer textarea:focus,input:focus{border-color:#3987a4}.btn{border:1px solid #33748e;background:#16435a;color:#eafaff;border-radius:10px;padding:10px 15px;font-weight:650}.btn:hover{background:#1b5670}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#172337;border-color:var(--line);color:var(--text)}.btn.danger{background:#391c2a;border-color:#713447;color:#ffc4cd}.side{display:flex;flex-direction:column;gap:16px}.statusrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #203047;font-size:12px}.statusrow:last-child{border:0}.statusrow span:first-child{color:var(--muted)}.notice{border:1px solid #594a2c;background:#282315;color:#f2d7a4;border-radius:12px;padding:12px;font-size:11px;line-height:1.5}.history{color:var(--muted);font-size:12px;min-height:70px}.history div{padding:8px 0;border-bottom:1px solid #203047}.footer{color:#647992;font-size:10px;letter-spacing:.12em;text-align:center;padding:24px 0 8px}.hidden{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.chat{min-height:380px}}
 @media(max-width:560px){.shell{padding:14px}.stats{gap:7px}.card{padding:13px}.statnum{font-size:24px}.side{display:flex}.topright .label{display:none}.heading{align-items:start;flex-direction:column}.composer{flex-direction:column}.composer .btn{width:100%}}
 .time-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;justify-content:center;padding:7px 0}.time-divider:before,.time-divider:after{content:"";height:1px;background:var(--line);flex:1}
 
@@ -24,34 +24,16 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
  <div class="brand"><div class="mark">◈</div><div><strong>PHANTOM</strong><small>HEADQUARTERS // OPERATOR CONSOLE</small></div></div>
  <div class="topright"><span class="label">LOCAL CONTROL PANEL</span><span class="pill" id="relayPill"><i class="dot"></i> CONNECTING…</span></div>
 </header>
-<section class="heading"><div><div class="eyebrow">COMMAND / 01</div><h1>Operator console</h1><p>One recipient · One operator · Private conversation</p></div><button class="btn secondary" id="clearBtn" type="button">Clear local preview</button></section>
-<div class="stats">
- <div class="card"><div class="statlabel">ACTIVE SESSION</div><div class="statnum" id="sessionStat">—</div><div class="statnote">Connecting to Cloudflare relay</div></div>
- <div class="card"><div class="statlabel">MESSAGES THIS VIEW</div><div class="statnum" id="messageStat">0</div><div class="statnote">Local preview only</div></div>
- <div class="card"><div class="statlabel">RECIPIENT</div><div class="statnum" style="font-size:19px;margin:11px 0 8px">Not connected</div><div class="statnote">No visitor detected</div></div>
-</div>
+<section class="heading"><div><div class="eyebrow">COMMAND / 01</div><h1>Operator console</h1><p>PHANTOM operator workspace</p></div></section>
 <div class="grid">
  <main class="card chat">
   <div class="sectionhead"><h2>LIVE CONVERSATION</h2><span class="subtle" id="chatState">CONNECTING TO RELAY</span></div>
   <div class="empty" id="emptyState"><div><div class="emptyicon">⌁</div><strong>No conversation yet</strong>When the recipient connects, their messages will appear here.</div></div>
   <div class="messages hidden" id="messages" aria-live="polite"></div>
   <form class="composer" id="replyForm"><textarea id="replyInput" maxlength="2000" placeholder="Write an operator reply…" aria-label="Write an operator reply"></textarea><button class="btn" id="sendBtn" type="submit" disabled>Send reply ↗</button></form>
-  <div class="subtle" style="margin-top:8px">Replies are sent by you, the live human operator. Sending is disabled until the secure relay is connected.</div>
+  <div class="subtle" style="margin-top:8px">Messages are sent by you, the human operating PHANTOM.</div>
  </main>
- <aside class="side">
-  <section class="card"><div class="sectionhead"><h2>SYSTEM STATUS</h2><span class="subtle">CORE</span></div>
-   <div class="statusrow"><span>Headquarters UI</span><b style="color:var(--green)">ONLINE</b></div>
-   <div class="statusrow"><span>Message relay</span><b id="relaySystemState" style="color:var(--amber)">CONNECTING</b></div>
-   <div class="statusrow"><span>Recipient page</span><b id="recipientSystemState">WAITING</b></div>
-   <div class="statusrow"><span>Authentication</span><b>NO OPERATOR KEY</b></div>
-  </section>
-  <section class="card"><div class="sectionhead"><h2>SESSION CONTROLS</h2></div>
-   <p class="subtle">The live conversation connects automatically when this page opens.</p>
-   <div class="subtle">Connection is managed automatically.</div>
-  </section>
-  <div class="notice"><b>Relay note</b><br>Headquarters connects to the Cloudflare relay automatically. This console is human-operated; operator-key protection was removed, so anyone with access to this public page may be able to send operator messages.</div>
-  <section class="card"><div class="sectionhead"><h2>RECENT ACTIVITY</h2></div><div class="history" id="history">No activity recorded.</div></section>
- </aside>
+>
 </div>
 
 <div class="memory-grid">
@@ -82,7 +64,7 @@ const send = document.getElementById("sendBtn");
 const messages = document.getElementById("messages");
 const empty = document.getElementById("emptyState");
 const count = document.getElementById("messageStat");
-const history = document.getElementById("history");
+
 const chatState = document.getElementById("chatState");
 const statusPill = document.querySelector(".topright .pill");
 let socket = null;
@@ -94,10 +76,6 @@ const MAX_RECONNECT_DELAY = 30000;const QUEUE_KEY="phantom.pending.operator.v1";
 function setStatus(text, good=false) {
   if (statusPill) statusPill.innerHTML = '<i class="dot" style="background:'+(good?'#61dfad':'#ffc76b')+'"></i> '+text;
   if (chatState) chatState.textContent = good ? "RELAY CONNECTED" : text.toUpperCase();
-  const relayState = document.getElementById("relaySystemState");
-  if (relayState) { relayState.textContent = good ? "ONLINE" : "RETRYING"; relayState.style.color = good ? "var(--green)" : "var(--amber)"; }
-  const session = document.getElementById("sessionStat");
-  if (session) session.textContent = good ? "LIVE" : "—";
 }
 function scheduleReconnect() {
   if (reconnectTimer) return;
@@ -121,7 +99,6 @@ function render() {
   messages.classList.toggle("hidden", allMessages.length === 0);
   empty.classList.toggle("hidden", allMessages.length !== 0);
   count.textContent = String(allMessages.length);
-  history.textContent = allMessages.length ? allMessages.length + " message(s) in this conversation." : "No activity recorded.";
   messages.scrollTop = messages.scrollHeight;
 }
 function connect() {
@@ -153,8 +130,6 @@ function connect() {
       render();
     } else if (data.type === "presence") {
       if (chatState) chatState.textContent = data.recipient ? "RECIPIENT ONLINE" : "WAITING FOR RECIPIENT";
-      const recipientState = document.getElementById("recipientSystemState");
-      if (recipientState) recipientState.textContent = data.recipient ? "ONLINE" : "WAITING";
     }
   });
   current.addEventListener("close", () => {
@@ -177,11 +152,6 @@ form.addEventListener("submit", event => {
   input.value = "";
 });
 input.addEventListener("input",()=>{send.disabled=!input.value.trim()});
-document.getElementById("clearBtn").addEventListener("click", () => {
-  if (!confirm("Clear the messages shown in this view? This does not erase relay history.")) return;
-  allMessages = [];
-  render();
-});
 window.addEventListener("online",()=>{if(!socket||socket.readyState!==WebSocket.OPEN)connect()});
 window.addEventListener("pageshow",()=>{if(!socket||socket.readyState===WebSocket.CLOSED)connect()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!socket||socket.readyState!==WebSocket.OPEN))connect()});
