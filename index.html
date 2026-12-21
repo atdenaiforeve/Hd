@@ -17,17 +17,17 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 <div class="shell">
 <header class="top">
  <div class="brand"><div class="mark">◈</div><div><strong>PHANTOM</strong><small>HEADQUARTERS // OPERATOR CONSOLE</small></div></div>
- <div class="topright"><span class="label">LOCAL CONTROL PANEL</span><span class="pill"><i class="dot"></i> RELAY OFFLINE</span></div>
+ <div class="topright"><span class="label">LOCAL CONTROL PANEL</span><span class="pill" id="relayPill"><i class="dot"></i> CONNECTING…</span></div>
 </header>
 <section class="heading"><div><div class="eyebrow">COMMAND / 01</div><h1>Operator console</h1><p>One recipient · One operator · Private conversation</p></div><button class="btn secondary" id="clearBtn" type="button">Clear local preview</button></section>
 <div class="stats">
- <div class="card"><div class="statlabel">ACTIVE SESSION</div><div class="statnum" id="sessionStat">—</div><div class="statnote">Waiting for relay connection</div></div>
+ <div class="card"><div class="statlabel">ACTIVE SESSION</div><div class="statnum" id="sessionStat">—</div><div class="statnote">Connecting to Cloudflare relay</div></div>
  <div class="card"><div class="statlabel">MESSAGES THIS VIEW</div><div class="statnum" id="messageStat">0</div><div class="statnote">Local preview only</div></div>
  <div class="card"><div class="statlabel">RECIPIENT</div><div class="statnum" style="font-size:19px;margin:11px 0 8px">Not connected</div><div class="statnote">No visitor detected</div></div>
 </div>
 <div class="grid">
  <main class="card chat">
-  <div class="sectionhead"><h2>LIVE CONVERSATION</h2><span class="subtle" id="chatState">RELAY NOT CONFIGURED</span></div>
+  <div class="sectionhead"><h2>LIVE CONVERSATION</h2><span class="subtle" id="chatState">CONNECTING TO RELAY</span></div>
   <div class="empty" id="emptyState"><div><div class="emptyicon">⌁</div><strong>No conversation yet</strong>When the recipient connects, their messages will appear here.</div></div>
   <div class="messages hidden" id="messages" aria-live="polite"></div>
   <form class="composer" id="replyForm"><textarea id="replyInput" maxlength="2000" placeholder="Write an operator reply…" aria-label="Write an operator reply"></textarea><button class="btn" id="sendBtn" type="submit" disabled>Send reply ↗</button></form>
@@ -36,16 +36,15 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
  <aside class="side">
   <section class="card"><div class="sectionhead"><h2>SYSTEM STATUS</h2><span class="subtle">CORE</span></div>
    <div class="statusrow"><span>Headquarters UI</span><b style="color:var(--green)">ONLINE</b></div>
-   <div class="statusrow"><span>Message relay</span><b style="color:var(--amber)">NOT SET UP</b></div>
-   <div class="statusrow"><span>Recipient page</span><b>NOT LINKED</b></div>
-   <div class="statusrow"><span>Authentication</span><b>OPERATOR ONLY</b></div>
+   <div class="statusrow"><span>Message relay</span><b id="relaySystemState" style="color:var(--amber)">CONNECTING</b></div>
+   <div class="statusrow"><span>Recipient page</span><b id="recipientSystemState">WAITING</b></div>
+   <div class="statusrow"><span>Authentication</span><b>NO OPERATOR KEY</b></div>
   </section>
   <section class="card"><div class="sectionhead"><h2>SESSION CONTROLS</h2></div>
-   <p class="subtle">These controls become active after the relay is configured.</p>
-   <button class="btn secondary" style="width:100%;margin-bottom:9px" disabled>Start session</button>
-   <button class="btn danger" style="width:100%" disabled>End session</button>
+   <p class="subtle">The live conversation connects automatically when this page opens.</p>
+   <div class="subtle">Connection is managed automatically.</div>
   </section>
-  <div class="notice"><b>Setup notice</b><br>This is the first Headquarters interface. No messages leave this page yet. Next we will connect a Cloudflare Worker and Durable Object, then build the recipient chat page. Keep all relay secrets out of this public repository.</div>
+  <div class="notice"><b>Relay note</b><br>Headquarters connects to the Cloudflare relay automatically. This console is human-operated; operator-key protection was removed, so anyone with access to this public page may be able to send operator messages.</div>
   <section class="card"><div class="sectionhead"><h2>RECENT ACTIVITY</h2></div><div class="history" id="history">No activity recorded.</div></section>
  </aside>
 </div>
@@ -64,10 +63,23 @@ const chatState = document.getElementById("chatState");
 const statusPill = document.querySelector(".topright .pill");
 let socket = null;
 let allMessages = [];
+let reconnectTimer = null;
+let reconnectDelay = 1000;
+const MAX_RECONNECT_DELAY = 30000;
 
 function setStatus(text, good=false) {
   if (statusPill) statusPill.innerHTML = '<i class="dot" style="background:'+(good?'#61dfad':'#ffc76b')+'"></i> '+text;
-  if (chatState) chatState.textContent = good ? "RELAY CONNECTED" : "RELAY DISCONNECTED";
+  if (chatState) chatState.textContent = good ? "RELAY CONNECTED" : text.toUpperCase();
+  const relayState = document.getElementById("relaySystemState");
+  if (relayState) { relayState.textContent = good ? "ONLINE" : "RETRYING"; relayState.style.color = good ? "var(--green)" : "var(--amber)"; }
+  const session = document.getElementById("sessionStat");
+  if (session) session.textContent = good ? "LIVE" : "—";
+}
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  setStatus("RECONNECTING…");
+  reconnectTimer = setTimeout(() => { reconnectTimer = null; connect(); }, reconnectDelay);
+  reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY);
 }
 function render() {
   messages.innerHTML = "";
@@ -88,12 +100,20 @@ function render() {
   messages.scrollTop = messages.scrollHeight;
 }
 function connect() {
-  socket = new WebSocket(RELAY_URL, "phantom.operator.v1");
-  socket.addEventListener("open", () => {
+  if (socket && (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN)) return;
+  setStatus("CONNECTING…");
+  let current;
+  try { current = new WebSocket(RELAY_URL, "phantom.operator.v1"); }
+  catch (error) { scheduleReconnect(); return; }
+  socket = current;
+  current.addEventListener("open", () => {
+    if (socket !== current) return;
+    reconnectDelay = 1000;
     send.disabled = false;
     setStatus("RELAY ONLINE", true);
   });
-  socket.addEventListener("message", event => {
+  current.addEventListener("message", event => {
+    if (socket !== current) return;
     let data;
     try { data = JSON.parse(event.data); } catch { return; }
     if (data.type === "history" && Array.isArray(data.messages)) {
@@ -102,16 +122,25 @@ function connect() {
     } else if (data.type === "message" && data.message) {
       allMessages.push(data.message);
       render();
+    } else if (data.type === "clear") {
+      allMessages = [];
+      render();
     } else if (data.type === "presence") {
       if (chatState) chatState.textContent = data.recipient ? "RECIPIENT ONLINE" : "WAITING FOR RECIPIENT";
+      const recipientState = document.getElementById("recipientSystemState");
+      if (recipientState) recipientState.textContent = data.recipient ? "ONLINE" : "WAITING";
     }
   });
-  socket.addEventListener("close", () => {
+  current.addEventListener("close", () => {
+    if (socket !== current) return;
+    socket = null;
     send.disabled = true;
     setStatus("RELAY OFFLINE");
+    scheduleReconnect();
   });
-  socket.addEventListener("error", () => {
-    if (chatState) chatState.textContent = "CONNECTION ERROR";
+  current.addEventListener("error", () => {
+    if (socket !== current) return;
+    setStatus("CONNECTION ERROR");
   });
 }
 form.addEventListener("submit", event => {
