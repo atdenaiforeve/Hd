@@ -16,7 +16,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 .memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.memory-card{min-width:0}.memory-list{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto}.memory-item{background:#0a1524;border:1px solid #263751;border-radius:10px;padding:10px 11px;display:flex;gap:10px;align-items:flex-start}.memory-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;font-size:13px}.memory-item button{border:0;background:transparent;color:#91a3bc;padding:0 3px;font-size:17px}.memory-form{display:flex;gap:8px;margin-top:12px}.memory-form input,.memory-card textarea{width:100%;min-width:0;background:#091321;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);outline:none}.memory-card textarea{resize:vertical;min-height:92px;margin-top:8px}.memory-form .btn{white-space:nowrap;padding:9px 12px}.memory-empty{color:var(--muted);font-size:12px;padding:8px 0}.save-note{color:var(--muted);font-size:10px;margin-top:6px}.context-label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:10px}
 @media(max-width:700px){.memory-grid{grid-template-columns:1fr}.memory-form{flex-direction:column}.memory-form .btn{width:100%}}
 
-.date-jump{display:flex;align-items:center;gap:8px;margin:0 0 12px}.date-jump input{min-width:0;background:#091321;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 9px;color-scheme:dark}.date-jump button{border:1px solid #33748e;background:#16435a;color:#eafaff;border-radius:9px;padding:8px 12px;font-size:12px}.date-jump-status{color:var(--muted);font-size:11px;margin-right:auto}</style>
+.date-jump{display:flex;align-items:center;gap:8px;margin:0 0 12px}.date-jump input{min-width:0;background:#091321;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 9px;color-scheme:dark}.date-jump button{border:1px solid #33748e;background:#16435a;color:#eafaff;border-radius:9px;padding:8px 12px;font-size:12px}.date-jump-status{color:var(--muted);font-size:11px;margin-right:auto}
+#hqTerminal{position:fixed;inset:0;z-index:1000;background:#020805;color:#67ff9b;display:none;flex-direction:column;padding:22px;font:13px/1.65 ui-monospace,Consolas,monospace}#hqTerminal.active{display:flex}#hqTerminal:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#00ff4410 4px)}.hq-term-head{display:flex;justify-content:space-between;border-bottom:1px solid #1b6b39;padding-bottom:12px;letter-spacing:2px}.hq-term-log{flex:1;overflow:auto;padding:18px 0}.hq-term-msg{padding:8px 0;border-bottom:1px solid #124222;white-space:pre-wrap;overflow-wrap:anywhere}.hq-term-msg small{display:block;color:#3fae62}.hq-term-form{display:flex;gap:8px;border-top:1px solid #1b6b39;padding-top:12px}.hq-term-form input{flex:1;min-width:0;background:#06140b;border:1px solid #1b6b39;color:#9dffb8;padding:12px;font:inherit}.hq-term-form button,.hq-term-head button{background:#092713;border:1px solid #39c96c;color:#9dffb8;padding:10px 14px;font:inherit;cursor:pointer}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -36,6 +38,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 >
 </div>
 
+<section id="hqTerminal" aria-label="PHANTOM green terminal"><div class="hq-term-head"><span>PHANTOM // SYSTEM TERMINAL</span><button id="hqTermClose" type="button">CLOSE</button></div><div class="hq-term-log" id="hqTermLog"><div class="hq-term-msg"><small>LOCAL OPERATOR ACCESS</small>Secure terminal channel ready.</div></div><form class="hq-term-form" id="hqTermForm"><input id="hqTermInput" maxlength="2000" autocomplete="off" placeholder="Message Eve through the terminal…"><button type="submit">TRANSMIT ↗</button></form></section>
 <div class="memory-grid">
  <section class="card memory-card">
   <div class="sectionhead"><h2>EVE // THINGS LEARNED</h2><span class="subtle">YOUR NOTES</span></div>
@@ -86,6 +89,7 @@ function scheduleReconnect() {
 function render() {
   messages.innerHTML = "";
   let prev=0;for (const item of allMessages) {
+    if(typeof item.text==="string"&&item.text.startsWith("[[PHANTOM_TERMINAL]]")){hqAddTerminal(item.text.slice(21),item.role==="operator"?"HQ":"EVE");continue;}
     const ts=Number(item.timestamp)||Date.now();if(!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()||ts-prev>=1800000){const d=document.createElement("div");d.className="time-divider";d.textContent=!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()?day(ts):"Earlier · "+fmt(ts);messages.append(d)}prev=ts;
     const el = document.createElement("div");
     el.className = "msg" + (item.role === "operator" ? " operator" : "");const messageDate=new Date(Number(item.timestamp));el.dataset.date=[messageDate.getFullYear(),String(messageDate.getMonth()+1).padStart(2,"0"),String(messageDate.getDate()).padStart(2,"0")].join("-");
@@ -178,6 +182,12 @@ let contextSaveTimer=null;
 contextFields.forEach(field=>field?.addEventListener("input",()=>{clearTimeout(contextSaveTimer);const state=document.getElementById("contextSaveState");if(state)state.textContent="Saving…";contextSaveTimer=setTimeout(()=>{try{localStorage.setItem(CHAT_CONTEXT_KEY,JSON.stringify({summary:contextFields[0].value,next:contextFields[1].value,updatedAt:Date.now()}));if(state)state.textContent="Saved on this device · "+fmt(Date.now())}catch{if(state)state.textContent="Could not save — browser storage may be full."}},250)}));
 
 connect();
+
+const HQ_TERM_PREFIX="[[PHANTOM_TERMINAL]]",hqTerminal=document.getElementById("hqTerminal"),hqTermLog=document.getElementById("hqTermLog");
+function hqAddTerminal(text,who){const row=document.createElement("div");row.className="hq-term-msg";const label=document.createElement("small");label.textContent=who+" · "+new Date().toLocaleTimeString();const body=document.createElement("div");body.textContent=text;row.append(label,body);hqTermLog.append(row);hqTermLog.scrollTop=hqTermLog.scrollHeight;}
+document.getElementById("hqTermClose").addEventListener("click",()=>hqTerminal.classList.remove("active"));
+document.getElementById("hqTermForm").addEventListener("submit",ev=>{ev.preventDefault();const field=document.getElementById("hqTermInput"),value=field.value.trim();if(!value)return;hqAddTerminal(value,"HQ");queueMessage(HQ_TERM_PREFIX+value);field.value="";});
+
 </script>
 
 </body>
