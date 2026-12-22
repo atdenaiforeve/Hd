@@ -38,6 +38,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px
 >
 </div>
 
+<button id="testChapter2" type="button" title="Runs the Chapter 2 sequence on EveAI without adding a visible chat message" style="position:fixed;right:18px;bottom:76px;z-index:50;background:#321c12;border:1px solid #b65b35;color:#ffd1b9;padding:12px 16px;font:12px ui-monospace,monospace;cursor:pointer">TEST CHAPTER 2</button>
 <button id="openHQTerminal" type="button" style="position:fixed;right:18px;bottom:18px;z-index:50;background:#092713;border:1px solid #39c96c;color:#9dffb8;padding:12px 16px;font:12px ui-monospace,monospace;cursor:pointer">SYSTEM TERMINAL</button><section id="hqTerminal" aria-label="PHANTOM green terminal"><div class="hq-term-head"><span>PHANTOM // SYSTEM TERMINAL</span><button id="hqTermClose" type="button">CLOSE</button></div><div class="hq-term-log" id="hqTermLog"><div class="hq-term-msg"><small>LOCAL OPERATOR ACCESS</small>Secure terminal channel ready.</div></div><form class="hq-term-form" id="hqTermForm"><input id="hqTermInput" maxlength="2000" autocomplete="off" placeholder="Message Eve through the terminal…"><button type="submit">TRANSMIT ↗</button></form></section>
 <div class="memory-grid">
  <section class="card memory-card">
@@ -90,6 +91,7 @@ function render() {
   messages.innerHTML = "";
   hqTermLog.replaceChildren();
   let prev=0;for (const item of allMessages) {
+    if(item.text==="[[PHANTOM_TEST_CHAPTER_2]]")continue;
     if(typeof item.text==="string"&&item.text.startsWith("[[PHANTOM_TERMINAL]]")){hqAddTerminal(item.text.slice(HQ_TERM_PREFIX.length),item.role==="operator"?"HQ":"EVE");continue;}
     const ts=Number(item.timestamp)||Date.now();if(!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()||ts-prev>=1800000){const d=document.createElement("div");d.className="time-divider";d.textContent=!prev||new Date(prev).toDateString()!==new Date(ts).toDateString()?day(ts):"Earlier · "+fmt(ts);messages.append(d)}prev=ts;
     const el = document.createElement("div");
@@ -186,6 +188,7 @@ connect();
 
 const HQ_TERM_PREFIX="[[PHANTOM_TERMINAL]]",hqTerminal=document.getElementById("hqTerminal"),hqTermLog=document.getElementById("hqTermLog");
 function hqAddTerminal(text,who){const row=document.createElement("div");row.className="hq-term-msg";const label=document.createElement("small");label.textContent=who+" · "+new Date().toLocaleTimeString();const body=document.createElement("div");body.textContent=text;row.append(label,body);hqTermLog.append(row);hqTermLog.scrollTop=hqTermLog.scrollHeight;}
+document.getElementById("testChapter2").addEventListener("click",()=>queueMessage("[[PHANTOM_TEST_CHAPTER_2]]"));
 document.getElementById("openHQTerminal").addEventListener("click",()=>hqTerminal.classList.add("active"));
 document.getElementById("hqTermClose").addEventListener("click",()=>hqTerminal.classList.remove("active"));
 document.getElementById("hqTermForm").addEventListener("submit",ev=>{ev.preventDefault();const field=document.getElementById("hqTermInput"),value=field.value.trim();if(!value)return;queueMessage(HQ_TERM_PREFIX+value);field.value="";});
