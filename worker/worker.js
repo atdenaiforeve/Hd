@@ -32,10 +32,49 @@ export class PhantomRoom {
     if (data.type !== "message" || typeof data.text !== "string") return;
     const text = data.text.trim().slice(0, 2000);
     if (!text) return;
-    const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2), role, text, timestamp: Date.now() };
-    const history = (await this.ctx.storage.get("history")) || [];
-    history.push(item);
-    await this.ctx.storage.put("history", history.slice(-100));
+
+    // Client IDs make retries safe: a reconnect may resend a message whose
+    // original acknowledgement was lost. Persist the ID with the history
+    // update before acknowledging it, so that retry cannot create a duplicate.
+    const clientMessageId = typeof data.clientMessageId === "string"
+      && data.clientMessageId.length > 0
+      && data.clientMessageId.length <= 128
+      ? data.clientMessageId
+      : null;
+    const item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+      role, text, timestamp: Date.now(),
+      ...(clientMessageId ? { clientMessageId } : {})
+    };
+
+    let duplicate = false;
+    if (clientMessageId) {
+      const key = role + ":" + clientMessageId;
+      await this.ctx.storage.transaction(async txn => {
+        const processed = (await txn.get("processedMessages")) || {};
+        if (processed[key]) {
+          duplicate = true;
+          return;
+        }
+        const history = (await txn.get("history")) || [];
+        history.push(item);
+        await txn.put("history", history.slice(-100));
+        processed[key] = item.id;
+        const keys = Object.keys(processed);
+        if (keys.length > 2000) {
+          for (const stale of keys.slice(0, keys.length - 2000)) delete processed[stale];
+        }
+        await txn.put("processedMessages", processed);
+      });
+      // A duplicate still needs an ACK or the sender will retry forever.
+      ws.send(JSON.stringify({ type: "ack", clientMessageId }));
+      if (duplicate) return;
+    } else {
+      const history = (await this.ctx.storage.get("history")) || [];
+      history.push(item);
+      await this.ctx.storage.put("history", history.slice(-100));
+    }
+
     this.broadcast({ type: "message", message: item });
   }
 
